@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학교 화장실 귀신에서 살아남기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+    
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      touch-action: manipulation;
+      word-break: keep-all;
+    }
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+    .animate-bounce-slow {
+      animation: bounce 2s infinite;
+    }
+    .transition-all-custom {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 select-none overflow-x-hidden">
+
+  <!-- Main Container -->
+  <main id="app-container" class="w-full max-w-3xl bg-slate-800/90 border-2 border-slate-700 rounded-3xl shadow-2xl p-6 md:p-10 flex flex-col min-h-[600px] justify-between relative backdrop-blur-sm">
+    
+    <!-- Top Progress & Status Bar (Hidden on Start Screen) -->
+    <header id="status-bar" class="hidden flex-wrap items-center justify-between border-b border-slate-700 pb-4 mb-6 gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="bg-indigo-600 text-white font-bold px-4 py-1.5 rounded-full text-lg shadow-md" id="scene-badge">
+          장면 1
+        </span>
+        <span class="text-slate-400 text-lg font-medium" id="location-text">📍 4층 화장실</span>
+      </div>
+      <button onclick="resetStory()" class="text-slate-400 hover:text-rose-400 text-base font-bold flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-700/50 transition">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span>처음으로</span>
+      </button>
+    </header>
+
+    <!-- Content Section -->
+    <section id="content-box" class="flex-1 flex flex-col justify-center items-center text-center">
+      <!-- Dynamic Story/Quiz Content renders here -->
+    </section>
+
+    <!-- Action Choices Container -->
+    <footer id="actions-box" class="mt-8 flex flex-col gap-4 w-full">
+      <!-- Dynamic Option Buttons render here -->
+    </footer>
+
+  </main>
+
+  <script>
+    // Story Data Map
+    const storyTree = {
+      // Start Screen
+      start: {
+        type: 'start',
+        title: '🏫 학교 화장실 귀신에서<br><span class="text-rose-500">살아남기</span> 👻',
+        subtitle: '🐕 주인공 왈왈이의 거울 세계 차원 탈출기!',
+        description: '학교 화장실 문을 열자마자 거울 속으로 빨려 들어간 왈왈이!<br>눈앞에 나타난 신비한 <b>\'카라스 귀신\'</b>의 수학 문제를 풀고 무사히 원래 세계로 탈출할 수 있을까?',
+        location: '학교 4층 화장실',
+        buttonText: '🚀 거울 속으로 들어가기'
+      },
+
+      // Scene 1: Entering the Mirror
+      scene1: {
+        badge: '장면 1 / 5',
+        location: '📍 거울 속 차원',
+        icon: '🪞',
+        text: '주인공 <b>왈왈이</b>가 화장실 문을 열자, 강력한 빛과 함께 거울 속 세상으로 빨려 들어갔다!<br><br>정신을 차려보니 깃털 옷을 입은 <b>카라스 귀신</b>이 눈앞에 떠 있었다.<br><br><span class="text-yellow-300 font-bold">카라스: "네가 선택을 잘해야 원래 세계로 돌아가게 해주겠다! 하지만 그전에 내 수학 문제를 먼저 풀어라!"</span>',
+        choices: [
+          { text: '✏️ "좋아! 카라스의 문제를 먼저 풀겠어!"', next: 'scene_math1' },
+          { text: '🏃‍♂️ "무서워! 덜컥 문을 열고 무작정 도망친다!"', next: 'ending_trapped' }
+        ]
+      },
+
+      // Scene 2: First Math Problem (3636 + 84)
+      scene_math1: {
+        badge: '장면 2 / 5 (첫 번째 문제)',
+        location: '📍 카라스의 시험장',
+        icon: '🔢',
+        text: '카라스 귀신이 공중에 붉은 수식을 띄웠다.<br><br><span class="text-rose-400 font-bold font-mono text-3xl">"첫 번째 문제! 3636 + 84 = ?"</span><br><br>왈왈이는 재빨리 머리를 굴려 계산하기 시작했다.',
+        choices: [
+          { text: '💡 3720', next: 'scene_math1_correct' },
+          { text: '❌ 3710', next: 'scene_math1_wrong' },
+          { text: '❌ 3620', next: 'scene_math1_wrong' }
+        ]
+      },
+
+      // Problem 1 Feedback - Correct
+      scene_math1_correct: {
+        badge: '장면 2 통과',
+        location: '📍 카라스의 시험장',
+        icon: '✨',
+        text: '<span class="text-green-400 font-black text-3xl">카라스: "잘했다!"</span><br><br>카라스 귀신의 눈빛이 부드러워졌다.<br>"오호, 왈왈이 제법이구나. 그럼 바로 다음 문제로 넘어가겠다!"',
+        choices: [
+          { text: '➡️ 두 번째 문제 풀어보기', next: 'scene_math2' }
+        ]
+      },
+
+      // Problem 1 Feedback - Wrong
+      scene_math1_wrong: {
+        badge: '장면 2 오답',
+        location: '📍 카라스의 시험장',
+        icon: '⚡',
+        text: '<span class="text-rose-500 font-black text-3xl">카라스: "그게 아니야!!"</span><br><br>카라스 귀신이 호통을 치자 거울 세계가 천둥 소리와 함께 요동친다!<br>"다시 집중해서 계산해 봐라!"',
+        choices: [
+          { text: '🔄 다시 문제 풀러 가기', next: 'scene_math1' }
+        ]
+      },
+
+      // Scene 3: Second Math Problem (379 + 67)
+      scene_math2: {
+        badge: '장면 3 / 5 (두 번째 문제)',
+        location: '📍 카라스의 시험장',
+        icon: '📐',
+        text: '카라스 귀신이 두 번째 수식을 내밀었다.<br><br><span class="text-rose-400 font-bold font-mono text-3xl">"두 번째 문제! 379 + 67 = ?"</span><br><br>왈왈이는 정답을 신중히 골라야 한다!',
+        choices: [
+          { text: '💡 446', next: 'scene_math2_correct' },
+          { text: '❌ 436', next: 'scene_math2_wrong' },
+          { text: '❌ 456', next: 'scene_math2_wrong' }
+        ]
+      },
+
+      // Problem 2 Feedback - Correct
+      scene_math2_correct: {
+        badge: '장면 3 통과',
+        location: '📍 선택의 갈림길',
+        icon: '🔮',
+        text: '<span class="text-green-400 font-black text-3xl">카라스: "잘했다!"</span><br><br>두 문제를 모두 맞히자 카라스가 약속대로 두 가지 길을 보여주었다.<br><br><span class="text-yellow-300 font-bold">카라스: "약속대로 두 가지 선택을 주겠다. 원래 세계로 돌아가는 진짜 문을 골라라!"</span>',
+        choices: [
+          { text: '🚪 선택 1: 황금빛이 흘러나오는 차원의 문', next: 'ending_real_world' },
+          { text: '🌫️ 선택 2: 은빛 안개가 자욱한 미로 계단', next: 'ending_mirror_dog' }
+        ]
+      },
+
+      // Problem 2 Feedback - Wrong
+      scene_math2_wrong: {
+        badge: '장면 3 오답',
+        location: '📍 카라스의 시험장',
+        icon: '🌩️',
+        text: '<span class="text-rose-500 font-black text-3xl">카라스: "그게 아니야!!"</span><br><br>카라스 귀신의 번개에 왈왈이의 털이 삐죽삐죽 섰다!<br>"정신 똑바로 차리고 다시 풀 거라!"',
+        choices: [
+          { text: '🔄 다시 문제 풀러 가기', next: 'scene_math2' }
+        ]
+      },
+
+      // Ending 1: Good Ending (Return to Real World)
+      ending_real_world: {
+        type: 'ending',
+        badge: '🏆 엔딩 1 (탈출 성공)',
+        location: '📍 원래 세계 화장실',
+        title: '🎉 [대성공] 현실 세계로 무사히 귀환!',
+        icon: '🌟',
+        text: '황금빛 문을 지나자 왈왈이는 4층 화장실 거울 밖으로 뿅! 하고 튀어나왔다.<br><br>뒤에서 카라스 귀신의 목소리가 들렸다.<br><span class="text-yellow-300 font-bold">"왈왈이, 너의 지혜와 올바른 선택을 칭찬한다!"</span><br><br>왈왈이는 가벼운 발걸음으로 집으로 무사히 돌아갔다! 🐶✨',
+        bgColor: 'border-emerald-500/50'
+      },
+
+      // Ending 2: Funny Ending (Mirror Dog School)
+      ending_mirror_dog: {
+        type: 'ending',
+        badge: '🐶 엔딩 2 (거울 세계)',
+        location: '📍 거울 속 강아지 학교',
+        title: '🎓 [해프닝] 거울 세계 수석 강아지!',
+        icon: '🏫',
+        text: '은빛 안개 계단을 따라 올라가니 거울 속 강아지 학교가 나왔다!<br><br>카라스 귀신이 웃으며 말했다.<br><span class="text-sky-300 font-bold">"수학도 잘하니 여기서 나와 함께 영재 강아지들을 가르치자!"</span><br><br>왈왈이는 거울 세계에서 가장 인기 많은 수학 선생님 강아지가 되었다!',
+        bgColor: 'border-sky-500/50'
+      },
+
+      // Ending 3: Bad Ending (Trapped)
+      ending_trapped: {
+        type: 'ending',
+        badge: '💀 엔딩 3 (도망 실패)',
+        location: '📍 거울 미로',
+        title: '😱 [실패] 무작정 도망친 왈왈이!',
+        icon: '🌀',
+        text: '카라스 귀신의 시험을 거부하고 무작정 도망쳤지만, 거울 미로는 끝없이 연결되어 있었다.<br><br>결국 카라스 귀신에게 붙잡혀 <span class="text-rose-400 font-bold">구구단 100단 외우기 특별 숙제</span>를 받아 밤새 공부해야만 했다!',
+        bgColor: 'border-rose-500/50'
+      }
+    };
+
+    // Current State
+    let currentState = 'start';
+
+    // Simple Web Audio API Sound Generator
+    function playSound(type) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.4);
+        } else if (type === 'fail') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(140, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.3);
+        }
+      } catch (e) {
+        // Audio fallback silence if context blocked
+      }
+    }
+
+    // Render Scene Function
+    function render() {
+      const node = storyTree[currentState];
+      const statusBar = document.getElementById('status-bar');
+      const contentBox = document.getElementById('content-box');
+      const actionsBox = document.getElementById('actions-box');
+      const sceneBadge = document.getElementById('scene-badge');
+      const locationText = document.getElementById('location-text');
+
+      // Clear contents
+      contentBox.innerHTML = '';
+      actionsBox.innerHTML = '';
+
+      if (node.type === 'start') {
+        // Render Start Screen
+        statusBar.classList.add('hidden');
+        
+        contentBox.innerHTML = `
+          <div class="space-y-6 py-4 animate-fade-in">
+            <div class="text-7xl mb-4 animate-bounce-slow">🏫</div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black font-jua text-yellow-400 leading-tight tracking-wide">
+              ${node.title}
+            </h1>
+            <p class="text-indigo-300 font-bold text-lg sm:text-xl">
+              ${node.subtitle}
+            </p>
+            <div class="bg-slate-700/60 p-6 rounded-2xl border border-slate-600 text-slate-200 text-lg sm:text-xl leading-relaxed max-w-xl mx-auto">
+              ${node.description}
+            </div>
+          </div>
+        `;
+
+        actionsBox.innerHTML = `
+          <button onclick="goToScene('scene1')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-black text-2xl sm:text-3xl py-5 px-8 rounded-2xl shadow-lg hover:shadow-emerald-500/30 transition-all-custom transform hover:-translate-y-1 flex items-center justify-center gap-3">
+            <span>${node.buttonText}</span>
+          </button>
+        `;
+      } 
+      else if (node.type === 'ending') {
+        // Render Ending Screen
+        statusBar.classList.remove('hidden');
+        sceneBadge.innerText = node.badge;
+        sceneBadge.className = "bg-rose-600 text-white font-bold px-4 py-1.5 rounded-full text-lg shadow-md";
+        locationText.innerText = node.location;
+
+        const isGood = node.badge.includes('성공') || node.badge.includes('탈출');
+        if (isGood) {
+          playSound('success');
+        } else {
+          playSound('fail');
+        }
+
+        contentBox.innerHTML = `
+          <div class="space-y-6 py-4 animate-fade-in w-full">
+            <div class="text-7xl mb-2">${node.icon}</div>
+            <h2 class="text-3xl sm:text-4xl font-black font-jua text-amber-300">
+              ${node.title}
+            </h2>
+            <div class="bg-slate-700/80 p-6 sm:p-8 rounded-2xl border-2 ${node.bgColor || 'border-slate-600'} text-slate-100 text-xl sm:text-2xl leading-relaxed max-w-2xl mx-auto shadow-inner text-left">
+              ${node.text}
+            </div>
+          </div>
+        `;
+
+        actionsBox.innerHTML = `
+          <button onclick="resetStory()" class="w-full bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-black text-2xl sm:text-3xl py-5 px-8 rounded-2xl shadow-xl hover:shadow-indigo-500/30 transition-all-custom transform hover:-translate-y-1 flex items-center justify-center gap-3">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>처음으로 (다시 도전하기)</span>
+          </button>
+        `;
+      } 
+      else {
+        // Render Story Scene / Quiz Scene
+        statusBar.classList.remove('hidden');
+        sceneBadge.innerText = node.badge;
+        sceneBadge.className = "bg-indigo-600 text-white font-bold px-4 py-1.5 rounded-full text-lg shadow-md";
+        locationText.innerText = node.location;
+
+        contentBox.innerHTML = `
+          <div class="space-y-6 py-2 animate-fade-in w-full">
+            <div class="text-6xl">${node.icon || '📖'}</div>
+            <div class="bg-slate-700/70 p-6 sm:p-8 rounded-2xl border border-slate-600 text-slate-100 text-xl sm:text-2xl leading-relaxed max-w-2xl mx-auto text-left shadow-lg">
+              ${node.text}
+            </div>
+          </div>
+        `;
+
+        // Render Option Buttons
+        node.choices.forEach((choice, index) => {
+          const btn = document.createElement('button');
+          btn.className = "w-full bg-slate-700 hover:bg-indigo-600 active:bg-indigo-700 text-slate-100 hover:text-white font-bold text-lg sm:text-xl md:text-2xl py-4 px-6 rounded-2xl border-2 border-slate-600 hover:border-indigo-400 transition-all-custom text-left shadow-md flex items-center justify-between group";
+          btn.innerHTML = `
+            <span>${choice.text}</span>
+            <i class="fa-solid fa-chevron-right text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-transform"></i>
+          `;
+          btn.onclick = () => {
+            playSound('click');
+            goToScene(choice.next);
+          };
+          actionsBox.appendChild(btn);
+        });
+      }
+    }
+
+    // Go to Target Scene
+    function goToScene(sceneKey) {
+      if (storyTree[sceneKey]) {
+        currentState = sceneKey;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Reset to Start Screen
+    function resetStory() {
+      playSound('click');
+      currentState = 'start';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initial Load
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>
